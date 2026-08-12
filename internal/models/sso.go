@@ -1,6 +1,7 @@
 package models
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"database/sql/driver"
@@ -43,9 +44,12 @@ func (p SSOProvider) Type() string {
 	return "saml"
 }
 
-func (p *SSOProvider) UpdateSCIMToken(token string) {
+func (p *SSOProvider) GenerateSCIMToken() string {
+	token := rand.Text()
 	hash := toSHA256(token)
 	p.SCIMTokenHash = &hash
+
+	return token
 }
 
 func toSHA256(token string) string {
