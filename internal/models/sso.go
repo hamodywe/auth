@@ -1,7 +1,6 @@
 package models
 
 import (
-	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
 	"database/sql/driver"
@@ -16,6 +15,7 @@ import (
 	"github.com/crewjam/saml/samlsp"
 	"github.com/gofrs/uuid"
 	"github.com/pkg/errors"
+	"github.com/supabase/auth/internal/crypto"
 	"github.com/supabase/auth/internal/storage"
 )
 
@@ -45,7 +45,7 @@ func (p SSOProvider) Type() string {
 }
 
 func (p *SSOProvider) GenerateSCIMToken() string {
-	token := rand.Text()
+	token := "scim_" + crypto.SecureAlphanumeric(32)
 	hash := toSHA256(token)
 	p.SCIMTokenHash = &hash
 

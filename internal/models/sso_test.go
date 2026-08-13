@@ -2,7 +2,6 @@ package models
 
 import (
 	"crypto/sha256"
-	"encoding/base32"
 	"encoding/hex"
 	"net/url"
 	"slices"
@@ -484,11 +483,8 @@ func (ts *SSOTestSuite) TestGenerateSCIMToken() {
 
 	token := provider.GenerateSCIMToken()
 
-	ts.Run("returns at least 128 bits of base32 randomness", func() {
-		decoded, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(token)
-
-		require.NoError(ts.T(), err)
-		require.GreaterOrEqual(ts.T(), len(decoded), 16)
+	ts.Run("returns a scim_ prefixed token with 160 bits of randomness", func() {
+		require.Regexp(ts.T(), `^scim_[a-z2-7]{32}$`, token)
 	})
 
 	ts.Run("stores the SHA-256 digest of the token", func() {
